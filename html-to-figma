@@ -1,0 +1,119 @@
+---
+  name: html-to-figma
+  description: Use when the user asks to import an HTML mockup into Figma, convert a mockup to Figma format, or prepare
+  an HTML file for Figma editing. Triggers when words like "Figma", "import", "convert to Figma", or "editable in Figma"
+   appear alongside an HTML mockup.
+  ---
+
+  # html-to-figma
+
+  ## Overview
+
+  Convert an AI-generated HTML mockup into editable Figma layers using the html.to.design plugin. Claude handles all
+  technical cleanup silently — the designer only clicks.
+
+  **Target user:** Designers with no coding knowledge.
+  **Core principle:** Claude does the technical work; the designer follows plain-English steps.
+
+  ## Step 1 — Clean the HTML (do this silently, never show diffs or code to the designer)
+
+  Before presenting anything, apply every item in this checklist to the HTML file:
+
+  - [ ] Convert all `rem`, `em`, `vh`, `vw` units to `px` (use a typical 16px base for rem/em, viewport 1440px wide ×
+  900px tall for vh/vw)
+  - [ ] Resolve all CSS variables (e.g. `--color-primary: #3B82F6`) → replace every usage with the actual value
+  - [ ] Strip all `<script>` tags and JavaScript (not needed in Figma)
+  - [ ] Strip all CSS `animation`, `transition`, and `@keyframes` rules
+  - [ ] Simplify deeply nested flexbox wrappers where the nesting serves no layout purpose
+  - [ ] Move all rules from any `<style>` block onto matching elements as inline `style=""` attributes, then remove the
+  `<style>` block
+  - [ ] If a `<link rel="stylesheet">` tag is present: attempt to fetch and inline the rules; if not possible, note it
+  to the designer in plain language before Phase 2
+  - [ ] Replace all external `<img src="https://...">` URLs with a neutral placeholder: `<img src="data:image/png;base64
+  ,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+  style="background:#E5E7EB;" />`
+  - [ ] For `calc()` expressions with only static px values (e.g. `calc(24px + 8px)`): resolve to a single px value. For
+   `calc()` with dynamic values (e.g. `calc(100% - 24px)`): leave as-is and note it as a potential spacing issue in
+  Phase 3
+  - [ ] Note any external font families (Google Fonts, Adobe Fonts, custom @font-face) — list them for the designer in
+  Phase 3
+  - [ ] Save the cleaned file as `[original-filename]-figma-ready.html` in the same directory as the original
+
+  Output one confirmation line only: "✓ HTML cleaned and saved as `[original-filename]-figma-ready.html` in the same
+  folder as the original file. Here's how to import it into Figma:"
+
+  ## Step 2 — Show warnings before Phase 2
+
+  Immediately after the confirmation line, show this block (customize based on what was found in the HTML):
+
+  ---
+  **Before you start — a few things to know:**
+
+  - [Include only if external fonts were found] **Custom fonts:** Your mockup uses [font names]. These may look
+  different in Figma until you re-select the font on each text layer.
+  - [Include only if external images were replaced] **Images:** External images have been replaced with grey
+  placeholders. You'll re-upload them in Phase 3.
+  - [Include only if dynamic calc() was found] **Some spacing** may shift slightly because this design stretches to fit
+  the screen size — a quick drag to reposition in Figma handles this.
+  - [Include always if the layout uses media queries or min/max-width] **Responsive mockup detected:** Make sure Chrome
+  is showing the screen size you want to capture before clicking Convert.
+  - [Include only if complex CSS gradients or box-shadow properties were found] **Gradients or shadows** may look
+  slightly different — adjust them in Figma if needed.
+  ---
+
+  ## Step 3 — Guide the designer through three phases
+
+  Present phases exactly as written below. Use the exact headings and wording.
+
+  ---
+
+  ### Phase 1 — Install (one-time only)
+
+  > "Before we start, you'll need two free tools. You only need to do this once."
+
+  **Step 1 — Install the Chrome extension:**
+  1. Open Chrome and go to this link:
+  https://chrome.google.com/webstore/detail/htmltodesign/ldnheoclmnfgpjgcnoenmhdlmmklofjm
+  2. Click **Add to Chrome** → **Add extension**
+  3. You'll see a small puzzle-piece icon appear in your Chrome toolbar — that means it's working
+
+  **Step 2 — Install the Figma plugin:**
+  1. Open Figma in your browser and sign in
+  2. Go to this link: https://www.figma.com/community/plugin/1159123024924461424/html.to.design
+  3. Click **Install** — done
+
+  ---
+
+  ### Phase 2 — Import
+
+  > "Now let's bring your design into Figma."
+
+  1. Find the file Claude saved — it's called `[original-filename]-figma-ready.html`
+  2. Double-click it to open in **Chrome** (not Safari or Firefox) — if it opens in a different browser, right-click the
+   file → **Open With** → **Google Chrome**
+  3. Check it looks right, then leave that tab open
+  4. Open your Figma file at figma.com (or create a new one)
+  5. In Figma, press **Cmd+/** on Mac or **Ctrl+/** on Windows, then type **html.to.design** and press Enter — if it
+  doesn't appear, click the **Plugins** menu at the top of the screen instead
+  6. Click **Run**
+  7. In the plugin window, click the dropdown and select the Chrome tab that shows your mockup
+  8. Click **Convert**
+  9. Your design appears as editable layers in Figma.
+
+  ---
+
+  ### Phase 3 — Fix & Polish
+
+  > "Almost done. Here are a few small things to check:"
+
+  - **Text looks different?** Click the text layer → in the right panel, click the font name → re-select the correct
+  font
+  - **Spacing feels off?** Click the element → in the right panel, adjust the spacing values
+  - **Something in the wrong place?** Click it and drag it where it belongs — everything is fully editable
+  - **Images showing as grey boxes?** Right-click the grey box → **Fill** → click the image icon → upload your image
+  file
+  - **Layers hard to find in the left panel?** Double-click any layer name to rename it
+  - **Want elements to resize automatically?** Select a frame → in the right panel → click the **Auto Layout** button
+  (looks like ⊞)
+
+  ---
